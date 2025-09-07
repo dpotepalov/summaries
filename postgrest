@@ -1,0 +1,12 @@
+
+https://docs.postgrest.org/en/v13/explanations/architecture.html
+
+An HTTP API to PG.
+It leverages the roles and restrictions defined in the database.
+GET = select, PATCH = update. A table is a resource.
+Users are authenticated via JWT, but authorized in the DB.
+Functions are treated as RPCs.
+
+In general, it allows one to keep all the logic in the database
+and avoid writing backend applications at all.
+

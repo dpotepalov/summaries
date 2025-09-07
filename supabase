@@ -1,0 +1,11 @@
+
+An app stack provider based on Postges.
+Deploys a database in the cloud.
+Allows to build a lot of applications on top of it out of the box,
+but does not allow database tuning/superuser access.
+Looks like it does not allow multiple databases as well.
+It focuses on the application development more than PG.
+Nonetheless, it allows people to override max_connections.
+And allows foreign data wrappers.
+And allows to connect to a lot of other databases...
+

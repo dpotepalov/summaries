@@ -1,0 +1,36 @@
+
+Memory management in Python.
+
+The interpreter has its own heap.
+Higher-level allocators with different strategies operate on top of the heap.
+Strategies are specialized for Python object types.
+There are 3 high-level domains of memory allocation:
+* raw memory: does not use pymalloc, does not need GIL. Just general purpose memory that for whatever reason needs to be asked directly from libc.
+* py memory: buffers of arbitrary size that are exposed to the interpreter and need GIL. Uses pymalloc by default (or if configured).
+* object memory: memory allocated to store Python objects
+
+pymalloc is the lower-level tool used by py memory or object memory.
+It's optimized for small objects (less than 512 bytes in size);
+everything larger than this calls into the raw memory domain.
+
+Pymalloc requests memory in large blocks called arenas.
+Arenas consist of pools; each pool is dedicated to the storage of memory objects of a certain size.
+A request to allocate memory is satisfied by a full block, even if the block is a bit bigger.
+
+This means that memory allocation profiling would yield confusing results:
+an allocation of a small block could lead to a full new arena being requested from the OS (1MB on 64bit systems).
+But this allows to deal with fragmentation: once a block is freed, it can be reused.
+The allocator does not have to spend a lot of time looking for a place to fit a new object into.
+And given the "typical" Python program lifecycle of "create a lot of small objects",
+this should work reasonably well.
+Potential issue: a full arena might exist in memory only to keep a few small allocations
+that cannot be freed for whatever reason, those might pile up.
+
+There's an emerging alternative to pymalloc: mimalloc.
+free list multi-sharding seems to be its killer feature: keep a per-thread free list per mimalloc page.
+Greatly speeds up frees, since there's no need to lock an e.g. mutex any more,
+cross-thread frees are also optimized (CAS, no memory barriers).
+Has internal "pages" and per-page free list.
+Is supposed to increase locality, things allocated close in time are released close in time -> pages are supposed to make this faster.
+Interesting.
+

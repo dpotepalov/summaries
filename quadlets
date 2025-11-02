@@ -1,0 +1,18 @@
+
+Quadlets are systemd units that start a podman container.
+They are like service units, only with an additional [Container] section.
+Hm, not only containers, it seems:
+> Podman Quadlets allow users to manage containers, pods, volumes, networks, and images declaratively via systemd unit files
+https://docs.podman.io/en/latest/markdown/podman-quadlet.1.html
+
+Systemd acts as a local "orchestrator". E.g. container dependencies on each other can be declared using systemd unit files.
+It is also noted that podman might actually start downloading the image to start a container,
+which could take a lot of time -> one needs to adjust startup timeouts for the units.
+
+Also they're not regular persisted units, they're generated;
+the user does not create a regular unit file, only a recipe for the generator.
+The resulting container unit would have an ExecStart = podman run ...
+
+Seems a semi-recent development, the original Quadlet repo dates to 2021-2022,
+there's a blog post on Redhat from 2023 about this feature.
+
